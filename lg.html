@@ -440,7 +440,7 @@ function compute(rooms, term, typeKey, netKey, tvKey, disc, settopOn, adultOn, a
       { svc: '셋탑박스', kind:'임대료', prod:'-', qty: tvTotal, unit: settop },
     );
   }
-  if (adult) lines.push({ svc: '성인방송', kind:'추가', prod:'비키', qty: Math.max(1, Math.min(rooms, adultQty)), unit: -1100, hl:true });
+  if (adult) lines.push({ svc: '성인방송', kind:'추가', prod:'비키', qty: Math.max(1, Math.min(rooms, adultQty)), unit: -1000, hl:true });
   lines.push(
     { svc: 'Wi-Fi', kind:'기기 임대료', prod:'100M/기가', qty: wifi, unit: WIFI },
   );
