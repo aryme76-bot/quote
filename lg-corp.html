@@ -211,7 +211,7 @@
 <div class="inapp" id="inapp"></div>
 <form class="panel" onsubmit="return false">
   <label class="rooms">TV 회선수 <input id="inTv" type="number" min="1" max="999" value="90" inputmode="numeric" aria-label="TV 회선수"></label>
-  <label>L2라우터 수량 <input id="inRouter" type="number" min="0" max="999" value="5" inputmode="numeric" aria-label="L2라우터 수량"></label>
+  <label>L2라우터 수량 <input id="inRouter" type="number" min="0" max="999" value="4" inputmode="numeric" aria-label="L2라우터 수량"></label>
   <label>UHD4 적용 수량 <input id="inUhd" type="number" min="0" max="999" value="90" inputmode="numeric" aria-label="UHD4 적용 수량"></label>
   <label class="chk"><input id="inAdult" type="checkbox" aria-label="성인방송 추가 여부"> 성인방송 추가 (비키, 숙박업소 무상)</label>
   <label id="adultQtyWrap" hidden>성인방송 회선수 <input id="inAdultQty" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="성인방송 회선수"></label>
@@ -310,10 +310,10 @@
 
 <script>
 // ── LG 기업 회선(IPTV원탑 QUOTATION 양식) 단가 · 계산 규칙 ──
-// 예시 견적(TV 90회선: 인터넷12·L2라우터5·UHD4 90)과 정확히 일치하도록 역산한 규칙입니다.
+// 인터넷은 1대8방식, L2라우터는 24포트 스위치 기준(TV 24대당 1대)으로 자동 산정됩니다. L2라우터 수량은 직접 조정할 수 있습니다.
 const UNIT = { internet:35000, router:5000, wifi:0, iptv:7000, stbBase:0, uhd4:2000, adult:0 };
 const ROOMS_PER_LINE = 8;    // 인터넷 1회선당 TV 최대 8대 (1대8방식)
-const TV_PER_ROUTER = 18;    // L2라우터 1대당 TV 18대 (예시 역산 기준값, 실제 배선 구조에 따라 조정 가능)
+const TV_PER_ROUTER = 24;    // L2라우터(24포트 스위치) 1대당 TV 24대
 const won = n => n.toLocaleString('ko-KR');
 const $ = id => document.getElementById(id);
 
