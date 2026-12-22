@@ -478,6 +478,32 @@ function whereSaved(){
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   return ios ? '파일 앱 → 나의 iPhone → 다운로드 (사파리 오른쪽 위 ↓ 아이콘)' : (isMobile() ? '내 파일 → 다운로드(Download) 폴더 · 크롬 메뉴 ⋮ → 다운로드' : '다운로드 폴더 (브라우저 오른쪽 위 ↓ 아이콘)');
 }
+// Claude 아티팩트(미리보기 화면)에서는 일반 다운로드가 동작하지 않아 downloads 기능을 사용하고,
+// 그 외(깃허브 페이지 등 일반 브라우저)에서는 기존 방식(blob URL + a 다운로드)으로 저장한다.
+let _downloadsCap, _downloadsChecked = false;
+async function getDownloadsCapability(){
+  if (_downloadsChecked) return _downloadsCap;
+  _downloadsChecked = true;
+  _downloadsCap = null;
+  try { if (window.claude && typeof window.claude.use === 'function') _downloadsCap = await window.claude.use('downloads'); } catch(e){}
+  return _downloadsCap;
+}
+async function saveFile(blob, name){
+  if (window.claude && typeof window.claude.use === 'function'){
+    const downloads = await getDownloadsCapability();
+    if (downloads){
+      try { await downloads.save({ filename: name, data: blob }); toast(`<b>${name}</b><br>저장되었습니다.`); }
+      catch(e){ if (!(e && e.code === 'declined')) toast('저장하지 못했습니다. 다시 시도해 주세요.', 4000); }
+      return;
+    }
+    toast('이 화면에서는 파일 저장이 지원되지 않습니다. 실제 웹페이지에서 열어 다시 시도해 주세요.', 6000);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, name);
+  setTimeout(() => URL.revokeObjectURL(url), 20000);
+  toast(`<b>${name}</b><br>저장 위치: ${whereSaved()}`);
+}
 async function shareBlob(blob, name){
   const file = new File([blob], name, { type: blob.type });
   if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { toast('이 브라우저는 파일 공유를 지원하지 않습니다. 다운로드로 저장해 주세요.', 4000); return; }
@@ -511,7 +537,7 @@ function showResult(blob, name, isImage){
   sh.addEventListener('click', e => {
     const act = e.target.dataset && e.target.dataset.act;
     if (e.target === sh || act === 'close'){ sh.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
-    if (act === 'dl'){ triggerDownload(url, name); toast(`<b>${name}</b><br>저장 위치: ${whereSaved()}`); }
+    if (act === 'dl'){ saveFile(blob, name); }
     if (act === 'share'){ shareBlob(blob, name); }
     if (act === 'chrome'){ openInChrome(); }
   });
@@ -519,10 +545,7 @@ function showResult(blob, name, isImage){
 async function shareOrDownload(blob, name){
   const isImage = blob.type.startsWith('image/');
   if (isMobile() || isInApp()){ showResult(blob, name, isImage); return; }
-  const url = URL.createObjectURL(blob);
-  triggerDownload(url, name);
-  setTimeout(() => URL.revokeObjectURL(url), 20000);
-  toast(`<b>${name}</b><br>저장 위치: ${whereSaved()}`);
+  await saveFile(blob, name);
 }
 // JPG 저장용: 인쇄·PDF와 동일한 문서 레이아웃을 A4 비율 캔버스에 위아래 여백을 두고 그린다 (긴 스크롤 카드 대신 1장짜리 문서 형태)
 async function renderA4Canvas(){
